@@ -1,9 +1,24 @@
 ---
 name: game-visuals
-description: Improve one game action by capturing matched views, inspecting the frames and testing a specific correction. Use for game graphics, VFX or gameplay readability.
+description: Review game models, textures and one action by capturing matched views, inspecting the frames and testing a specific correction. Use for game graphics, VFX or gameplay readability.
 ---
 
-# Check one action
+# Review a game scene
+
+Start with one visual target, such as a village where players can follow the path to a bridge. Save the original frame. Make a list of the objects that must stay in place. Lock the camera, inputs, seed and time before changing art. Inspect the full image, a small image, and close views of the same objects.
+
+## Review the models and materials
+
+- People. Read the face under the hat, hand contact with props, feet on the ground and silhouette at gameplay size. Check idle motion throughout its loop.
+- Trees. Break up repeated outlines with branching, varied crown sizes and leaf clusters. Preserve the view of the player and doorways.
+- Houses and props. Use real geometry where the outline changes, such as roof tiles and beams. Use texture for surface detail such as plaster and grain. Check scale, seams and contact shadows.
+- Grass and roads. Break up the boundary with stones, tufts and flowers. Keep the route clear. Check wind at normal playback speed.
+- Water. Establish direction with moving surface detail. Check shoreline contact, bridge shadows, reflections and the animation loop.
+- Recheck the whole composition at phone width. Separate cosmetic work from gameplay changes, report extra work, and profile before recommending for production.
+
+In Riverlight run `npm run study` and compare basic-0.png, detailed-0.png and revised-0.png in captures/check. Use `npm run study -- --details` for matched close views in captures/check/details. Suffix 1 is the detailed prompt and 3 is the full village. Compare frame 0 first. For another game adapt ADAPT.md. Capture one change at a time when diagnosing a defect.
+
+## Check one action
 
 1. Pick a moment the player should understand. Name a perception goal in plain language. For example, "I should see which tile the spell hit." Obtain the baseline from the current project and keep it unchanged.
 2. Choose three times around the event. Save the seed, inputs, simulation tick, viewport, camera and subject positions. Seek from a deterministic state on each run. Preserve gameplay, collision and hit timing.

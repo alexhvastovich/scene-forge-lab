@@ -1,8 +1,12 @@
 # Scene Forge Lab
 
-Does the spell light up the place it hits? This Three.js example pairs a [graphics skill](skills/game-visuals/SKILL.md) for your coding assistant with a [browser comparison tool](compare.js). Reproduce the Riverlight experiment locally or [adapt it to your game](ADAPT.md).
+How much can a better prompt do for a game scene? This Three.js example pairs a [graphics skill](skills/game-visuals/SKILL.md) for your coding assistant with a [browser comparison tool](compare.js). Reproduce the Riverlight experiment locally or [adapt it to your game](ADAPT.md).
 
-## Run the lightning study
+![Basic prompt, detailed prompt and complete village at the same time](village.jpg)
+
+From left to right, the [simple prompt](prompt.txt), [more detailed prompt](advanced.txt) and full village after multiple rounds of modeling and material work. The middle version was a single code pass on the starter scene with no rendered feedback. The final version includes extra labor. These captures show one example, not a model ranking.
+
+## Run the village comparison
 
 Install Node.js 20+ with npm, Git and Google Chrome with WebGL 2 support. For installed Microsoft Edge, set the environment variable `BROWSER` to `msedge`. If you download and extract the source ZIP, skip Git and start with `npm ci` in the extracted folder.
 
@@ -13,6 +17,17 @@ npm ci
 npm test
 npm run study
 ```
+
+Compare **basic-0.png**, **detailed-0.png** and **revised-0.png** in captures/check. Run `npm run study -- --details` to render close views of the wizard, villagers, trees, roof, bridge, ground and water. In captures/check/details compare `wizard-1-0.jpg` with `wizard-3-0.jpg` and repeat with the other filenames. The middle number selects detailed (1) or revised (3). The final number is the frame at 24 fps.
+
+| Scene layer | Inspect |
+|---|---|
+| [People](people.js) | Wizard face and grip, gestures of two villagers |
+| [Trees and ground](landscape.js) | Branch shapes, clustered leaves, grass blades and stones |
+| [Homes and bridge](houses.js) | Shingle geometry, timber texture, plaster, railings |
+| [River](water.js) | Foam, current and reflections along the bank |
+
+### Isolate a lighting defect
 
 Open `captures/check/detailed-1.png` and `captures/check/fixed-1.png`. Follow the bolt down from the bridge. Where is the brightest flare? Compare the same pair with the `-phone.png` suffix at 384 pixels wide.
 
@@ -34,7 +49,7 @@ For each version, image 0 is before contact at 2.875 seconds, image 1 shows impa
 
 Open this folder in your coding assistant and try this instruction.
 
-> Read skills/game-visuals/SKILL.md and run npm run study. Open the full and phone images for detailed and fixed at all three timestamps. Identify where the flash originates. Check the measured offset and movement report. Explain the fix and distinguish it from the extra art pass. Leave the original controls unchanged.
+> Read skills/game-visuals/SKILL.md and run npm run study. Compare people, trees, buildings, grass and water in basic, detailed and revised at full and phone size. Then inspect detailed and fixed at all three timestamps. Identify where the flash originates. Check the measured offset and movement report. Explain the fix and distinguish it from the extra art pass. Leave the original controls unchanged.
 
 The study renders saved code locally. It requires no model or API key. It automates capture and checks. A person or coding agent still needs to inspect images, edit the code and rerun. This is one worked example with extra effort on the later passes. It cannot establish which prompt or model will perform best on another game.
 
@@ -91,7 +106,7 @@ Use the [checklist](CHECKLIST.md) to repeat the experiment. The game logic in ga
 ### Tools
 
 - `npm test` checks camera projection, shared layout and strike timing.
-- `npm run capture` uses installed Google Chrome to save three matched 1920Ã—1080 PNGs in captures/. Set BROWSER to msedge to use installed Edge.
+- `npm run capture` uses installed Google Chrome to save three matched 1920×1080 PNGs in captures/. Set BROWSER to msedge to use installed Edge.
 - `npm run capture -- --loop` saves three four-second sequences at 24 fps. Allow disk space for 288 PNG files.
 - `harness.js` controls the clock, split viewport and replay. Replace build() in scene.js for your own scene. Update test.js for the new subject and timing.
 

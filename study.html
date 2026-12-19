@@ -8,22 +8,27 @@ import * as T from './node_modules/three/build/three.module.js'
 import {build} from './scene.js'
 import {improve} from './advanced.js'
 import {revise,contact} from './revision.js'
+import {people} from './people.js'
+import {landscape} from './landscape.js'
+import {houses} from './houses.js'
+import {water} from './water.js'
 const canvas=document.querySelector('canvas'),r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
 r.setSize(1920,1080,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
-const versions=['Basic prompt','Detailed prompt','Fix only','Fix + art pass'].map((name,i)=>{
+const versions=['Basic prompt','Detailed prompt','Fix only','Full village'].map((name,i)=>{
  const v=build(false),update=i?improve(v.scene,T):()=>{},fix=i>=2?revise(v.scene,T,i===3):()=>{}
+ const layers=i===3?[people,landscape,houses,water].map(make=>make(v.scene,T)):[]
  const mage=v.scene.children.find(m=>m.isGroup&&m.position.x===-3.6)
  const bolt=v.scene.getObjectByName('strike'), light=bolt.children.find(m=>m.isPointLight)
  const button=document.createElement('button');button.innerText=name;button.onclick=()=>show(i,clock)
  document.getElementById('controls').append(button,' ')
- return {...v,update,fix,mage,bolt,light,button}
+ return {...v,update,fix,layers,mage,bolt,light,button}
 })
 let mode=0,clock=3.125,play=false,last=0
 const range=document.querySelector('input')
 function show(i,t,shiftX=0){
  mode=i;clock=t
- const {scene,camera,frame,update,fix,bolt,mage,light}=versions[i]
- frame(t);bolt.position.x+=shiftX;update(t);fix(t);r.render(scene,camera)
+ const {scene,camera,frame,update,fix,layers,bolt,mage,light}=versions[i]
+ frame(t);bolt.position.x+=shiftX;update(t);fix(t);layers.forEach(step=>step?.(t));r.render(scene,camera)
  versions.forEach((v,k)=>v.button.classList.toggle('active',k===i))
  document.querySelector('output').textContent=t.toFixed(3)+' s';range.value=t
  const project=v=>{const q=v.clone().project(camera);return [Math.round((q.x+1)*960),Math.round((1-q.y)*540)]}
@@ -41,6 +46,14 @@ function show(i,t,shiftX=0){
    checks.waterAligned=!!water&&Math.hypot(hit.x-water.x,hit.z-water.y)<.05
  }
  return {time:t,visible:bolt.visible,anchors:[mage.position,bridge.localToWorld(new T.Vector3(-.5,0,0)),bridge.localToWorld(new T.Vector3(.5,0,0)),hit].map(project),camera:[...camera.matrixWorld.elements,...camera.projectionMatrix.elements],hit:hit.toArray().map(n=>+n.toFixed(6)),lamp:lamp?.toArray(),glow:glow?.toArray(),waterXZ:water?.toArray(),offset,checks}
+}
+// Re-render a crop at full resolution for detail inspection.
+window.detail=(i,t,x,y,zoom)=>{
+ const c=versions[i].camera
+ const w=1920/zoom,h=1080/zoom
+ c.setViewOffset(1920,1080,x-w/2,y-h/2,w,h)
+ show(i,t)
+ c.clearViewOffset()
 }
 window.captureFrame=(variant,t,shiftX=0)=>{
  const i=['basic','detailed','fixed','revised'].indexOf(variant)

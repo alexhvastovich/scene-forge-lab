@@ -57,6 +57,22 @@ try{
       await writeFile(movie+'/'+v+'-'+String(j).padStart(3,'0')+'.jpg',Buffer.from(url.split(',')[1],'base64'))
     }
   }
+  if(process.argv.includes('--details')){
+    const out=dir+'/details'
+    await mkdir(out,{recursive:true})
+    for(const [name,x,y,z] of [['wizard',645,607,4],['friends',1445,545,3.4],['trees',245,230,2.3],['roof',463,255,2.65],['grass',515,734,3.2],['river',960,845,2.4],['bridge',960,560,2.6]]){
+      for(const i of [1,3]){
+        const count=i===3&&['wizard','friends','river','grass'].includes(name)?96:1
+        for(let j=0;j<count;j++){
+          const url=await page.evaluate(args=>{
+            window.detail(...args)
+            return document.querySelector('canvas').toDataURL('image/jpeg',.97)
+          },[i,j/24,x,y,z])
+          await writeFile(out+'/'+name+'-'+i+'-'+j+'.jpg',Buffer.from(url.split(',')[1],'base64'))
+        }
+      }
+    }
+  }
   assert.deepEqual(errors,[])
   console.log('See '+dir+' for screenshots, phone previews and checks.')
 }finally{
