@@ -32,3 +32,15 @@ for(let state of frames.filter((_,i)=>i%8===0)){
  assert.deepEqual(a.scene.getObjectByName('strike').position.toArray(),b.scene.getObjectByName('strike').position.toArray())
 }
 console.log('Matched replay, win, defeat, water collision and strike positions passed.')
+
+import {events,cue} from './audio.js'
+const cues=frames.flatMap((s,i)=>events(frames[i-1],s).map(([name])=>name))
+for(const [name,n] of [['cast',24],['clear',12],['win',1]])assert.equal(cues.filter(s=>s===name).length,n)
+assert.deepEqual(events(frames[24],frames[24]),[])
+assert.deepEqual(events(frames[100],frames[0]),[])
+for(const name of new Set([...cues,'river','hurt','lose'])){
+ const samples=cue(name)
+ assert(samples.every(x=>Number.isFinite(x)&&Math.abs(x)<1))
+ assert(samples.some(x=>Math.abs(x)>.001))
+}
+console.log('Audio replay passed. 24 casts, 12 clears, one victory.')

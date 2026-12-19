@@ -6,13 +6,19 @@ A playable Three.js game and graphics comparison toolkit. Defend a bridge from t
 
 ## No installation
 
-[Download Riverlight.html](https://github.com/alexhvastovich/scene-forge-lab/releases/download/v1.1.0/Riverlight.html) and open it in Chrome or Edge. It works offline. To rebuild the file from source, run npm run offline after npm ci.
+[Download Riverlight.html](https://github.com/alexhvastovich/scene-forge-lab/releases/download/v1.2.0/Riverlight.html) and open it in Chrome or Edge. It works offline. To rebuild the file from source, run npm run offline after npm ci.
 
 ## Play and compare
 
 Click **Play / restart**. Move with WASD, click a target to cast or hold Space to attack the nearest wisp. Each wisp has two hit points. Keep away from contact and clear twelve before you lose five lives. Cross the river at the bridge.
 
 Press **G** to switch between basic and detailed graphics without resetting gameplay. The slider shows both at once. **Combat replay** replays scripted inputs through the same simulation. **Inspect strike** and **Replay** return to the original scene study. Desktop keyboard and mouse recommended.
+
+## Check timing and sound
+
+Click **Sound off** to enable local Web Audio. The cast crack, wisp chime, damage, footfalls, river and victory chord are synthesized in the browser. Pause silences the mix. Press G to compare visuals without restarting the sound.
+
+Run `npm run audit:scene` to save nine full HD images in captures. For each view, compare 000 (2.875 seconds, anticipation), 001 (3.125, flash), and 002 (3.625, recovery). Use `npm test` to verify replay and audio event counts. These commands run locally.
 
 ## Profile the renderer
 

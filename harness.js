@@ -42,10 +42,13 @@ let now=0,last=performance.now(),running=!location.search.includes('capture'),mo
 
 let count=0,stamp=last,fps=0
 
+import {sound} from './audio.js'
+const listen=sound($('sound'))
 function show(){
 
  const state=mode==='game'?g:mode==='demo'?frames[Math.floor(now*24)%336]:null
 
+ listen(state,running,now)
  render(state?.t??now,+slider.value/100,state)
 
  const label=mode==='game'?'LIVE':mode==='demo'?'REPLAY':'INSPECT'

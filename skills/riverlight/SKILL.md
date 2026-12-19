@@ -13,6 +13,12 @@ Read prompt.txt and run npm test and npm run capture from the repo root. Keep th
 6. Run npm test and npm run capture -- --loop. Review the before, after and split at impact, recovery and the loop seam. Check for floating objects, clipping, unreadable action and stutter. Fix specific defects and recapture.
 7. Report extra work and tools used. Distinguish an authored refinement from an independent model benchmark. Never downgrade the baseline.
 
+## Inspect a change
+
+Run `npm run audit:scene`. Compare before and after at each of 2.875, 3.125 and 3.625 seconds. At phone size, cover the upper half of both recovery frames. Can you locate the impact from the surface response? Record one visible failure, change one variable and repeat. For another game, update the three times in capture.js around a single action and document the new times.
+
+For sound, compare consecutive states. Trigger once per new cast timestamp, separately on health loss and score changes. Never retrigger a held spell while paused, scrubbing or flipping graphics. Check with sound on, off and after a replay reset.
+
 ## Game graphics
 
 Keep the same simulation, hit boxes, movement and input timing. In game.js use replay() to reproduce the fight. Change the rendering branch in scene.js. Make enemy health, impact, and safe ground legible while the camera follows the player. Avoid covering the player with foreground props. Play to victory and test defeat.
