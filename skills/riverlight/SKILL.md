@@ -1,0 +1,14 @@
+﻿---
+name: riverlight
+description: Refine and compare a Three.js scene using a locked camera, matched action timing and repeatable browser captures.
+---
+
+Read prompt.txt and run npm test and npm run capture from the repo root. Keep the first-pass image and source unchanged. Work in the rich branch of build() in scene.js. For other scenes, implement the same build(rich) interface returning scene, camera and frame(seconds). Keep the event at 3 seconds or adjust the strike control, captures and test together.
+
+1. Look at the before frame at phone size. Identify the focal point, readable silhouette and the path the viewer should follow.
+2. Lock projection, subject transforms, shot duration and random seed. Make animation a pure function of elapsed seconds. Avoid incremental updates that break replay.
+3. Add a cool ambient fill and local warm sources motivated by visible fixtures. Inspect exposure around the brightest event.
+4. Break repetitive surfaces into believable parts with varied materials. Reserve high contrast for the subject. Keep paths and actor silhouettes clear.
+5. Connect action to the environment. Time light spill, fragments and fading ripples to impact, then reset cleanly.
+6. Run npm test and npm run capture -- --loop. Review the before, after and split at impact, recovery and the loop seam. Check for floating objects, clipping, unreadable action and stutter. Fix specific defects and recapture.
+7. Report extra work and tools used. Distinguish an authored refinement from an independent model benchmark. Never downgrade the baseline.

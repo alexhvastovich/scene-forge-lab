@@ -1,0 +1,20 @@
+{
+  "name": "scene-forge-lab",
+  "version": "1.0.0",
+  "description": "A deterministic Three.js before and after scene harness",
+  "scripts": {
+    "test": "node test.js",
+    "start": "node serve.js",
+    "capture": "node capture.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  }
+}
