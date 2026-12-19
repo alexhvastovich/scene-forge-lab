@@ -1,4 +1,20 @@
-# Run your own comparison
+# Compare a game scene
+
+- [ ] Preserve the original prompt and capture a baseline.
+- [ ] Give the detailed prompt one pass. Record the code, inputs and number of attempts.
+- [ ] Read skills/game-visuals/SKILL.md. Lock seed, time, player, camera, bridge and target.
+- [ ] Run npm run study. Inspect all three moments, at full size and at 384 pixels.
+- [ ] Inspect faces, gestures, prop contact and silhouette.
+- [ ] Check tree shapes and whether foliage hides the player.
+- [ ] Separate model details from texture. Look at roof edges, wood, windows and railings.
+- [ ] Check how grass and stones meet the path. Keep it easy to follow.
+- [ ] Check water motion, foam, bank contact, reflections and shadows.
+- [ ] Test the strike at both positions. Inspect the fix separately from the full art pass.
+- [ ] Use npm run study -- --movie --details for motion and close views.
+- [ ] Compare the loops at normal speed. Report extra work and unresolved problems.
+
+## Earlier playable demo
+
 
 - [ ] Write one scene prompt. Choose an action with a visible result.
 - [ ] Save the first version and its capture before refining it.

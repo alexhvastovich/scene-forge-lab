@@ -6,6 +6,8 @@ How much can a better prompt do for a game scene? This Three.js example pairs a 
 
 From left to right, the [simple prompt](prompt.txt), [more detailed prompt](advanced.txt) and full village after multiple rounds of modeling and material work. The middle version was a single code pass on the starter scene with no rendered feedback. The final version includes extra labor. These captures show one example, not a model ranking.
 
+[Download the offline village viewer](https://github.com/alexhvastovich/scene-forge-lab/releases/download/v1.4.0/Village.html) and open it in Chrome or Edge. Pick a moment, switch versions, then press Play. The viewer includes the four scenes. Use the source project below for automated checks, your own edits and the [checklist](CHECKLIST.md). Rebuild the viewer with `node village-offline.js` after installing dependencies.
+
 ## Run the village comparison
 
 Install Node.js 20+ with npm, Git and Google Chrome with WebGL 2 support. For installed Microsoft Edge, set the environment variable `BROWSER` to `msedge`. If you download and extract the source ZIP, skip Git and start with `npm ci` in the extracted folder.
