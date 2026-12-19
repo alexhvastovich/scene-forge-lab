@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>Riverlight | Prompt lab</title>
+<style>body{background:#0b1424;color:#f6f7fa;font:18px system-ui;margin:2vw auto;max-width:1230px}canvas{display:block;width:100%;margin:16px 0}button{color:white;border:0;background:#274161;font:inherit;padding:10px;cursor:pointer}button.active{background:#137862}b{color:#9affda}input{width:100%}</style>
+<b>RIVERLIGHT &nbsp; / &nbsp; GRAPHICS LAB</b>
+<canvas></canvas><div id="controls"></div><p><button id="run">Play</button> <button data-t="2.875">Before</button> <button data-t="3.125">Impact</button> <button data-t="3.625">Recovery</button> <output></output></p>
+<input type="range" aria-label="Seconds" min="0" max="3.999" step=".001">
+<script type=module>
+import * as T from './node_modules/three/build/three.module.js'
+import {build} from './scene.js'
+import {improve} from './advanced.js'
+import {revise,contact} from './revision.js'
+const canvas=document.querySelector('canvas'),r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
+r.setSize(1920,1080,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
+const versions=['Basic prompt','Detailed prompt','Fix only','Fix + art pass'].map((name,i)=>{
+ const v=build(false),update=i?improve(v.scene,T):()=>{},fix=i>=2?revise(v.scene,T,i===3):()=>{}
+ const mage=v.scene.children.find(m=>m.isGroup&&m.position.x===-3.6)
+ const bolt=v.scene.getObjectByName('strike'), light=bolt.children.find(m=>m.isPointLight)
+ const button=document.createElement('button');button.innerText=name;button.onclick=()=>show(i,clock)
+ document.getElementById('controls').append(button,' ')
+ return {...v,update,fix,mage,bolt,light,button}
+})
+let mode=0,clock=3.125,play=false,last=0
+const range=document.querySelector('input')
+function show(i,t,shiftX=0){
+ mode=i;clock=t
+ const {scene,camera,frame,update,fix,bolt,mage,light}=versions[i]
+ frame(t);bolt.position.x+=shiftX;update(t);fix(t);r.render(scene,camera)
+ versions.forEach((v,k)=>v.button.classList.toggle('active',k===i))
+ document.querySelector('output').textContent=t.toFixed(3)+' s';range.value=t
+ const project=v=>{const q=v.clone().project(camera);return [Math.round((q.x+1)*960),Math.round((1-q.y)*540)]}
+ const hit=bolt.localToWorld(contact(bolt,T)),lamp=light?.getWorldPosition(new T.Vector3())
+ const bridge=scene.children.find(m=>m.isMesh&&m.scale.x===6.6)
+ const water=scene.children.find(m=>m.material?.isShaderMaterial)?.material.uniforms.contactXZ?.value
+ const glow=bolt.children.find(m=>m.isSprite&&m.scale.x===5)?.getWorldPosition(new T.Vector3())
+ const distance=v=>v?+Math.hypot(hit.x-v.x,hit.z-v.z).toFixed(6):null
+ const offset=distance(lamp)
+ const checks={strikeTiming:bolt.visible===((t+1)%4<.36)}
+ if(i===1)checks.expectedMisalignment=offset>0.05
+ if(i>=2){
+   checks.lampAligned=!!lamp&&offset<.05
+   checks.glowAligned=!!glow&&distance(glow)<.05
+   checks.waterAligned=!!water&&Math.hypot(hit.x-water.x,hit.z-water.y)<.05
+ }
+ return {time:t,visible:bolt.visible,anchors:[mage.position,bridge.localToWorld(new T.Vector3(-.5,0,0)),bridge.localToWorld(new T.Vector3(.5,0,0)),hit].map(project),camera:[...camera.matrixWorld.elements,...camera.projectionMatrix.elements],hit:hit.toArray().map(n=>+n.toFixed(6)),lamp:lamp?.toArray(),glow:glow?.toArray(),waterXZ:water?.toArray(),offset,checks}
+}
+window.captureFrame=(variant,t,shiftX=0)=>{
+ const i=['basic','detailed','fixed','revised'].indexOf(variant)
+ if(i<0)throw Error('Unknown variant: '+variant)
+ play=false;run.textContent='Play'
+ return show(i,t,shiftX)
+}
+range.oninput=()=>show(mode,+range.value)
+for(const el of document.querySelectorAll('[data-t]'))el.onclick=()=>{play=false;run.textContent='Play';show(mode,+el.dataset.t)}
+const run=document.getElementById('run')
+run.onclick=()=>{play=!play;run.textContent=play?'Pause':'Play'}
+function tick(ms){if(play)show(mode,(clock+Math.min(.1,(ms-last)/1000))%4);last=ms;requestAnimationFrame(tick)}
+show(0,clock);window.study=show;requestAnimationFrame(tick)
+</script>

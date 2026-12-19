@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import {build} from './scene.js'
+import * as T from './node_modules/three/build/three.module.js'
+import {improve} from './advanced.js'
+import {revise,contact} from './revision.js'
 // Geometry and timing checks without a GPU.
 globalThis.document={createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})}
 const versions=[build(false),build(true)]
@@ -17,6 +20,30 @@ for(const t of [0,3.125,3.6,7.125]){
  assert.equal(a.scene.getObjectByName('strike').visible,t%4>=3 && t%4<3.36)
 }
 console.log('Matched projection, camera, shared object positions and strike timing.')
+for(const mode of ['detailed','fixed','revised']){
+ const {scene,frame}=build(false)
+ const update=improve(scene,T)
+ const fix=mode==='detailed'?null:revise(scene,T,mode==='revised')
+ const bolt=scene.getObjectByName('strike')
+ const lamp=bolt.children.find(m=>m.isPointLight)
+ const glow=bolt.children.find(m=>m.isSprite&&m.scale.x===5)
+ const water=scene.children.find(m=>m.material?.isShaderMaterial).material
+ for(const x of [0,1,0]){
+  frame(3.125);bolt.position.x+=x;update(3.125);fix?.(3.125)
+  const hit=bolt.localToWorld(contact(bolt,T))
+  assert.ok(Math.hypot(hit.x-x,hit.z-4)<1e-6)
+  for(const m of [lamp,glow]){
+   const pos=m.getWorldPosition(new T.Vector3())
+   const expected=fix?0:m===lamp?4.34:4
+   assert.ok(Math.abs(Math.hypot(hit.x-pos.x,hit.z-pos.z)-expected)<1e-6)
+  }
+  if(fix){
+   const center=water.uniforms.contactXZ.value
+   assert.ok(Math.hypot(hit.x-center.x,hit.z-center.y)<1e-6)
+  }
+ }
+}
+console.log('Detailed control and both corrections passed at the original and shifted strikes.')
 import {fresh,step,walkable,replay} from './game.js'
 const frames=replay()
 assert.deepEqual(frames,replay())

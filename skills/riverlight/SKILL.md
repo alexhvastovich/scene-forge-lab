@@ -3,6 +3,8 @@ name: riverlight
 description: Refine and compare a Three.js scene using a locked camera, matched action timing and repeatable browser captures.
 ---
 
+For the four-version lightning study, follow [the game visuals skill](../game-visuals/SKILL.md), run `npm run study` and inspect `captures/check`. The instructions below cover the separate playable demo.
+
 Read prompt.txt and run npm test and npm run capture from the repo root. Keep the first-pass image and source unchanged. Work in the rich branch of build() in scene.js. For other scenes, implement the same build(rich) interface returning scene, camera and frame(seconds). Keep the event at 3 seconds or adjust the strike control, captures and test together.
 
 1. Look at the before frame at phone size. Identify the focal point, readable silhouette and the path the viewer should follow.

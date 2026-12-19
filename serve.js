@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
-const allowed = new Set(['index.html','scene.js','game.js','batch.js','audio.js','harness.js','preview.jpg','node_modules/three/build/three.module.js','node_modules/three/build/three.core.js'])
+const allowed = new Set(['index.html','study.html','advanced.js','revision.js','scene.js','game.js','batch.js','audio.js','harness.js','preview.jpg','node_modules/three/build/three.module.js','node_modules/three/build/three.core.js'])
 export function serve(port=8080) {
  return createServer(async(req,res)=>{
   const name=req.url.split('?')[0].slice(1)||'index.html'
