@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node test.js",
     "start": "node serve.js",
-    "capture": "node capture.js"
+    "capture": "node capture.js",
+    "offline": "node offline.js"
   },
   "keywords": [],
   "author": "",
@@ -15,6 +16,7 @@
     "three": "0.180.0"
   },
   "devDependencies": {
+    "esbuild": "0.25.12",
     "playwright-core": "1.56.1"
   }
 }

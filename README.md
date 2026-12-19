@@ -1,8 +1,12 @@
-﻿# Scene Forge Lab
+# Scene Forge Lab
 
 A small Three.js comparison tool for AI-assisted scene work. Drag a wipe across two synchronized renders of Riverlight, a miniature village during a lightning storm.
 
 ![First pass on the left and refined pass on the right](preview.jpg)
+
+## No installation
+
+[Download Riverlight.html](https://github.com/alexhvastovich/scene-forge-lab/releases/download/v1.0.0/Riverlight.html) and open it in Chrome or Edge. It works offline. To rebuild the file from source, run npm run offline after npm ci.
 
 ## Run locally
 
