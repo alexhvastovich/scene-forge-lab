@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict'
+import assert from 'node:assert/strict'
 import {build} from './scene.js'
 // Geometry and timing checks without a GPU.
 globalThis.document={createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})}
@@ -14,6 +14,21 @@ for(const t of [0,3.125,3.6,7.125]){
   assert.deepEqual(m.quaternion.toArray(),n.quaternion.toArray())
   assert.equal(m.visible,n.visible)
  }
- assert.equal(a.scene.children.at(-1).visible,t%4>=3 && t%4<3.36)
+ assert.equal(a.scene.getObjectByName('strike').visible,t%4>=3 && t%4<3.36)
 }
 console.log('Matched projection, camera, shared object positions and strike timing.')
+import {fresh,step,walkable,replay} from './game.js'
+const frames=replay()
+assert.deepEqual(frames,replay())
+assert.equal(frames.at(-1).score,12)
+assert(!walkable(0,3)&&walkable(0,1))
+const idle=fresh()
+for(let i=0;i<2400;i++)step(idle,1/120,0,0,false)
+assert.equal(idle.hp,0)
+for(let state of frames.filter((_,i)=>i%8===0)){
+ assert(walkable(state.x,state.z))
+ for(const v of versions)v.frame(state.t,state)
+ assert.deepEqual(a.camera.position.toArray(),b.camera.position.toArray())
+ assert.deepEqual(a.scene.getObjectByName('strike').position.toArray(),b.scene.getObjectByName('strike').position.toArray())
+}
+console.log('Matched replay, win, defeat, water collision and strike positions passed.')

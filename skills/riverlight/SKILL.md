@@ -1,4 +1,4 @@
-﻿---
+---
 name: riverlight
 description: Refine and compare a Three.js scene using a locked camera, matched action timing and repeatable browser captures.
 ---
@@ -12,3 +12,9 @@ Read prompt.txt and run npm test and npm run capture from the repo root. Keep th
 5. Connect action to the environment. Time light spill, fragments and fading ripples to impact, then reset cleanly.
 6. Run npm test and npm run capture -- --loop. Review the before, after and split at impact, recovery and the loop seam. Check for floating objects, clipping, unreadable action and stutter. Fix specific defects and recapture.
 7. Report extra work and tools used. Distinguish an authored refinement from an independent model benchmark. Never downgrade the baseline.
+
+## Game graphics
+
+Keep the same simulation, hit boxes, movement and input timing. In game.js use replay() to reproduce the fight. Change the rendering branch in scene.js. Make enemy health, impact, and safe ground legible while the camera follows the player. Avoid covering the player with foreground props. Play to victory and test defeat.
+
+Run npm run profile before and after changes. Compare the three images and report both calls and triangles. Batch only compatible static objects. Mark animated meshes with userData.dynamic. Test a moving camera for culling artifacts. Do not infer FPS from draw count.

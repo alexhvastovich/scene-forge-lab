@@ -1,5 +1,6 @@
 import * as T from './node_modules/three/build/three.module.js'
-export function build(rich=false){
+import {batch} from './batch.js'
+export function build(rich=false,optimize=true){
 const scene=new T.Scene(), camera=new T.OrthographicCamera(-11,11,6.1875,-6.1875,.1,100)
 camera.position.set(0,20,24);camera.lookAt(0,0,0)
 scene.background=new T.Color(0x556383)
@@ -51,10 +52,32 @@ part(3,0x422d8f,0,1.56,0,1,.09,1)
 part(1,0x643acf,0,1.9,0,.7,.8,.7)
 part(3,0x714620,.61,.98,0,.09,2,.09)
 part(2,'#bdfaff',.61,2,0,.3,.4,.3)
-const bolt=new T.Group();scene.add(bolt)
+const bolt=new T.Group();bolt.name='strike';scene.add(bolt)
 let pts=[[.85,13,4],[.1,7,4],[.7,5.8,4],[-.38,3,4],[.38,3.2,4],[0,-.19,4]]
 for(let j=1;j<pts.length;j++)beam(pts[j-1],pts[j],.085,'#eaffff',bolt)
 const updates=[]
+const fx=new T.Group();scene.add(fx)
+const spirits=Array.from({length:12},()=>{
+ const g=new T.Group();scene.add(g)
+ const shape=(...a)=>obj(...a,0,g)
+ shape(2,0x742044,0,0,0,.75,.78,.69)
+ for(let i of [-1,1]){
+  shape(2,'#ffcf72',i*.135,.04,.32,.13,.12,.12)
+  shape(1,0xdf364f,i*.21,.37,0,.16,.36,.16)
+ }
+ const wings=[-1,1].map(i=>shape(2,0x99173f,i*.54,0,0,.67,.15,.39))
+ const bar=shape(0,'#ff5265',0,.82,0,.81,.08,.04)
+ if(rich){
+  const core=shape(2,'#ff4863',0,-.06,.06,.42,.56,.53)
+  for(let i of [-1,1])shape(1,'#ffaa58',i*.21,.52,0,.08,.14,.08)
+ }
+ g.visible=false
+ return {g,wings,bar}
+})
+const guide=new T.Mesh(new T.RingGeometry(.53,.58,32),new T.MeshBasicMaterial({color:0x72ffe0,side:T.DoubleSide}))
+guide.rotation.x=-Math.PI/2;scene.add(guide);guide.visible=false
+const arc=new T.Line(new T.BufferGeometry().setFromPoints(Array.from({length:13},()=>new T.Vector3())),new T.LineBasicMaterial({color:0x92edff}))
+arc.frustumCulled=false;scene.add(arc);arc.visible=false
 if(rich){
  scene.fog=new T.FogExp2(0x454173,.012)
  sun.color.set(0xffb588);sun.intensity=1.1;sun.castShadow=true
@@ -146,7 +169,7 @@ if(rich){
  for(let i=0;i<360;i++){
   let x=rand()*4.8-2.4,z=rand()*20-10
   let m=obj(0,Math.abs(x)>1.67&&z>1&&z<6?'#f49b50':i%3?'#277689':'#4ba9ae',x,-.198,z,.06+rand()*.46,.006,.014+rand()*.032)
-  updates.push(t=>{m.position.z=z+.26*Math.sin(t*Math.PI/2+i);m.scale.x=.15+.14*Math.sin(t*Math.PI+i)})
+  m.userData.dynamic=true;updates.push(t=>{m.position.z=z+.26*Math.sin(t*Math.PI/2+i);m.scale.x=.15+.14*Math.sin(t*Math.PI+i)})
  }
  part(3,'#ffc865',0,.72,0,.67,.09,.67)
  part(2,0x763ccc,.31,1,.14,.48,.31,.38)
@@ -158,7 +181,9 @@ if(rich){
   let m=glow(x,1,z,0xffcb58,.26)
   updates.push(t=>{m.position.y=1+.6*Math.sin(j+t*1.57);m.material.opacity=.53+.46*Math.sin(j+t*3.14)})
  }
+ for(const {g} of spirits)glow(0,0,.1,0xff2141,1.85,g)
  const hit=lamp(0,.84,4,0x4fcfff,0,10),flash=glow(0,.1,4,0x76dfff,5)
+ fx.add(hit,flash)
  for(let j=0;j<12;j++){
   let a=j*2.4,p=[0,-.12,4]
   for(let k=1;k<7;k++){
@@ -179,15 +204,42 @@ if(rich){
  }
  for(let j=0;j<3;j++){
   let m=new T.Mesh(new T.RingGeometry(.978,1,80),new T.MeshBasicMaterial({color:0x95faff,transparent:true}))
-  m.rotation.x=-Math.PI/2;m.position.set(0,-.17,4);scene.add(m)
+  m.rotation.x=-Math.PI/2;m.position.set(0,-.17,4);fx.add(m)
   updates.push((t,u)=>{let v=Math.max(0,Math.min(1,u-j*.14));m.scale.setScalar(v*2.24);m.material.opacity=1-v})
  }
  updates.push((t,u)=>{hit.intensity=148*Math.exp(-u*4);flash.material.opacity=Math.exp(-u*4)})
 }
 
-return {scene,camera,frame(t){
- const time=(t+1)%4;bolt.visible=time<.36
- mage.rotation.y=.52+.12*Math.sin(t*Math.PI/2)
+if(rich&&optimize){for(const {g} of homes)batch(g);batch(scene,scene.children.slice(scene.children.indexOf(arc)+1));batch(bolt)}
+return {scene,camera,frame(t,state){
+ const time=state ? state.cast ? state.t-state.cast.t : 5 : (t+1)%4
+ bolt.visible=time<.36
+ const x=state?.x??-3.6,z=state?.z??2.55
+ const floor=(x,z)=>Math.abs(x)<3.26&&Math.abs(z-1)<1.1?.39:Math.abs(x)<2.5?-.2:.04
+ mage.position.set(x,floor(x,z),z)
+ mage.rotation.y=state?.angle??(.52+.12*Math.sin(t*Math.PI/2))
+ guide.visible=!!state;guide.position.set(x,mage.position.y+.025,z)
+ guide.material.color.set(state?.shield>0?0xff4433:0x72ffe0)
+ camera.position.set(state?x*.46:0,20,24+(state?(z-1)*.45:0));camera.zoom=state?1.32:1;camera.updateProjectionMatrix()
+ const p=state?.cast??{x:0,z:4}
+ bolt.position.set(p.x,floor(p.x,p.z)+.2,p.z-4);fx.position.copy(bolt.position)
+ arc.visible=!!state&&time<.25
+ if(arc.visible){
+  let a=arc.geometry.attributes.position
+  for(let i=0;i<=12;i++){
+   const v=i/12
+   a.setXYZ(i,x+(p.x-x)*v+.61*Math.cos(mage.rotation.y)*(1-v),mage.position.y+2+(floor(p.x,p.z)-mage.position.y-2)*v+Math.sin(i*5)*.22,z+(p.z-z)*v-.61*Math.sin(mage.rotation.y)*(1-v))
+  }
+  a.needsUpdate=true
+ }
+ for(const [i,{g,wings,bar}] of spirits.entries()){
+  const e=state?.enemies[i];g.visible=!!e
+  if(!e)continue
+  g.position.set(e.x,1.1+.18*Math.sin(t*5+e.id),e.z)
+  g.scale.setScalar(t-e.hurt<.15?1.28:1)
+  bar.scale.x=.4*e.hp
+  wings[0].rotation.z=.72*Math.sin(t*15);wings[1].rotation.z=-wings[0].rotation.z
+ }
  for(let f of updates)f(t,time)
 }}
 }
