@@ -7,6 +7,12 @@ description: Review game models, textures and one action by capturing matched vi
 
 Start with one visual target, such as a village where players can follow the path to a bridge. Save the original frame. Make a list of the objects that must stay in place. Lock the camera, inputs, seed and time before changing art. Inspect the full image, a small image, and close views of the same objects.
 
+## Tools and evidence
+
+Check whether you can open project files, edit code, run the project and view the resulting pictures. If one of these is missing, name it and ask for the relevant capture or log. Start with a read-only inspection. Link each observation to a frame, region and file before editing. Keep original controls unchanged. Do not infer a visual improvement from passing tests.
+
+For this project use Node and npm for the scripts, Three.js for rendering and Playwright with Chrome for the capture harness. Run `npm run workshop` for the isolated layers at one second. Compare captures/workshop/base.png against people.png, landscape.png, houses.png or water.png, then review all.png. The base already has the effect fix and initial decoration. Use WORKSHOP.md for example tasks.
+
 ## Review the models and materials
 
 - People. Read the face under the hat, hand contact with props, feet on the ground and silhouette at gameplay size. Check idle motion throughout its loop.

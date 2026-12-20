@@ -1,9 +1,10 @@
 {
   "name": "scene-forge-lab",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "A deterministic Three.js before and after scene harness",
   "scripts": {
     "study": "node study.js",
+    "workshop": "node workshop.js",
     "audit:scene": "node capture.js --audit",
     "test": "node test.js",
     "start": "node serve.js",

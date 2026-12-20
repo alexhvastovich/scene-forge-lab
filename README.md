@@ -6,7 +6,11 @@ How much can a better prompt do for a game scene? This Three.js example pairs a 
 
 From left to right, the [simple prompt](prompt.txt), [more detailed prompt](advanced.txt) and full village after multiple rounds of modeling and material work. The middle version was a single code pass on the starter scene with no rendered feedback. The final version includes extra labor. These captures show one example, not a model ranking.
 
-[Download the offline village viewer](https://github.com/alexhvastovich/scene-forge-lab/releases/download/v1.4.0/Village.html) and open it in Chrome or Edge. Pick a moment, switch versions, then press Play. The viewer includes the four scenes. Use the source project below for automated checks, your own edits and the [checklist](CHECKLIST.md). Rebuild the viewer with `node village-offline.js` after installing dependencies.
+[Download the offline village viewer](https://github.com/alexhvastovich/scene-forge-lab/releases/download/v1.5.0/Village.html) and open it in Chrome or Edge. Pick a moment, switch versions, then press Play. Use the Workshop checkboxes to isolate people, trees and grass, buildings and the bridge, or water. Use the source project below for automated checks, your own edits and the [checklist](CHECKLIST.md). Rebuild the viewer with `node village-offline.js` after installing dependencies.
+
+## Follow the AI workshop
+
+[Start the step-by-step tutorial](WORKSHOP.md) for copyable prompts and an explanation of what the agent, skill, tools and harness each do. Once dependencies are installed, run `npm run workshop`. Compare the six images in `captures/workshop` at the same time and camera position. The base for this exercise includes the effect correction and initial art pass. For the original simple prompt use the basic images from the study below.
 
 ## Run the village comparison
 

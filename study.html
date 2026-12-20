@@ -1,8 +1,9 @@
 <!doctype html><meta charset="utf-8"><title>Riverlight | Prompt lab</title>
-<style>body{background:#0b1424;color:#f6f7fa;font:18px system-ui;margin:2vw auto;max-width:1230px}canvas{display:block;width:100%;margin:16px 0}button{color:white;border:0;background:#274161;font:inherit;padding:10px;cursor:pointer}button.active{background:#137862}b{color:#9affda}input{width:100%}</style>
+<style>body{background:#0b1424;color:#f6f7fa;font:18px system-ui;margin:2vw auto;max-width:1230px}canvas{display:block;width:100%;margin:16px 0}button{color:white;border:0;background:#274161;font:inherit;padding:10px;cursor:pointer}button.active{background:#137862}b{color:#9affda}input[type=range]{width:100%}#layers{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:12px 0}label{cursor:pointer}input{accent-color:#70ffd2}#layers span{color:#b0cbe2;font-size:16px}</style>
 <b>RIVERLIGHT &nbsp; / &nbsp; GRAPHICS LAB</b>
 <canvas></canvas><div id="controls"></div><p><button id="run">Play</button> <button data-t="2.875">Before</button> <button data-t="3.125">Impact</button> <button data-t="3.625">Recovery</button> <output></output></p>
 <input type="range" aria-label="Seconds" min="0" max="3.999" step=".001">
+<section id="layers"><b>Workshop</b><label><input type="checkbox" checked> People</label><label><input type="checkbox" checked> Trees + grass</label><label><input type="checkbox" checked> Houses + bridge</label><label><input type="checkbox" checked> Water</label><span>Change a layer to enter Workshop mode.</span></section>
 <script type=module>
 import * as T from './node_modules/three/build/three.module.js'
 import {build} from './scene.js'
@@ -14,22 +15,61 @@ import {houses} from './houses.js'
 import {water} from './water.js'
 const canvas=document.querySelector('canvas'),r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
 r.setSize(1920,1080,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
-const versions=['Basic prompt','Detailed prompt','Fix only','Full village'].map((name,i)=>{
- const v=build(false),update=i?improve(v.scene,T):()=>{},fix=i>=2?revise(v.scene,T,i===3):()=>{}
- const layers=i===3?[people,landscape,houses,water].map(make=>make(v.scene,T)):[]
+const names=['Basic prompt','Detailed prompt','Fix only','Full village','Workshop']
+const inputs=[...document.querySelectorAll('#layers input')]
+function version(name,i,mask=15){
+
+ const v=build(false),update=i?improve(v.scene,T):()=>{},fix=i>=2?revise(v.scene,T,i>=3):()=>{}
+ const layers=i>=3?[people,landscape,houses,water].filter((_,k)=>mask&(1<<k)).map(make=>make(v.scene,T)):[]
  const mage=v.scene.children.find(m=>m.isGroup&&m.position.x===-3.6)
  const bolt=v.scene.getObjectByName('strike'), light=bolt.children.find(m=>m.isPointLight)
- const button=document.createElement('button');button.innerText=name;button.onclick=()=>show(i,clock)
- document.getElementById('controls').append(button,' ')
+ const button=buttons[i]
  return {...v,update,fix,layers,mage,bolt,light,button}
+}
+const buttons=names.map((name,i)=>{
+ const b=document.createElement('button');b.innerText=name;b.onclick=()=>show(i,clock)
+ document.getElementById('controls').append(b,' ')
+ return b
 })
+const versions=names.slice(0,4).map((n,i)=>version(n,i))
+let mask=15
+function rebuild(next){
+ const old=versions[4]
+ if(old && next===mask)return
+ if(old){
+   const items=new Set()
+   old.scene.traverse(o=>{
+    if(o.geometry)items.add(o.geometry)
+    if(o.isInstancedMesh)items.add(o)
+    if(o.shadow)o.shadow.dispose()
+    if(o.material){
+     for(const m of [o.material].flat()){
+      items.add(m)
+      if(m.map)items.add(m.map)
+     }
+    }
+   })
+   items.forEach(o=>o.dispose())
+ }
+ mask=next
+ versions[4]=version('Workshop',4,mask)
+ inputs.forEach((el,i)=>el.checked=!!(mask&(1<<i)))
+}
+window.workshop=(bits,t=clock)=>{
+ if(!Number.isInteger(bits)||bits<0||bits>15)throw Error('Invalid layer mask')
+ rebuild(bits)
+ return show(4,t)
+}
+for(const el of inputs)el.onchange=()=>window.workshop(inputs.reduce((m,b,k)=>m|(b.checked<<k),0))
 let mode=0,clock=3.125,play=false,last=0
 const range=document.querySelector('input')
 function show(i,t,shiftX=0){
+ if(i===4)rebuild(mask)
  mode=i;clock=t
  const {scene,camera,frame,update,fix,layers,bolt,mage,light}=versions[i]
  frame(t);bolt.position.x+=shiftX;update(t);fix(t);layers.forEach(step=>step?.(t));r.render(scene,camera)
- versions.forEach((v,k)=>v.button.classList.toggle('active',k===i))
+ buttons.forEach((b,k)=>b.classList.toggle('active',k===i))
+ document.querySelector('#layers span').textContent=i===4?'Editing the art foundation':'Change a layer to enter Workshop mode.'
  document.querySelector('output').textContent=t.toFixed(3)+' s';range.value=t
  const project=v=>{const q=v.clone().project(camera);return [Math.round((q.x+1)*960),Math.round((1-q.y)*540)]}
  const hit=bolt.localToWorld(contact(bolt,T)),lamp=light?.getWorldPosition(new T.Vector3())
